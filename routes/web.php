@@ -92,11 +92,13 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     });
 
     // Role: Administrator (Admin)
-    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'adminDashboard'])->name('dashboard');
         Route::get('/partners', [LembarController::class, 'adminPartners'])->name('partners');
         Route::get('/orders', [LembarController::class, 'adminOrders'])->name('orders');
         Route::get('/payments', [LembarController::class, 'adminPayments'])->name('payments');
+        Route::patch('/payments/{id}/verify', [LembarController::class, 'verifyPayment'])->name('payments.verify');
+        Route::patch('/payments/{id}/reject', [LembarController::class, 'rejectPayment'])->name('payments.reject');
         Route::get('/complaints', [LembarController::class, 'adminComplaints'])->name('complaints');
     });
 });

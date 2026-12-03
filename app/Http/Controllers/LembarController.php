@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-
+use App\Models\Order;
 use Illuminate\Http\Request;
 
 class LembarController extends Controller
@@ -95,18 +95,56 @@ class LembarController extends Controller
         return redirect()->route('mitra.index');
     }
 
-    public function adminOrders()
+   public function adminOrders(Request $request)
     {
-        return view('admin.orders.index');
+        $filter = $request->query('status', 'all');
+        $query = Order::latest();
+
+        if ($filter === 'berjalan') {
+            $query->whereIn('status', ['menunggu_bayar', 'menunggu_mitra', 'sedang_dicetak', 'siap_diantar']);
+        } elseif ($filter === 'selesai') {
+            $query->where('status', 'selesai');
+        }
+
+        $orders = $query->get();
+
+        $counts = [
+            'total'    => Order::count(),
+            'proses'   => Order::whereIn('status', ['sedang_dicetak', 'siap_diantar'])->count(),
+            'menunggu' => Order::whereIn('status', ['menunggu_bayar', 'menunggu_mitra'])->count(),
+            'selesai'  => Order::where('status', 'selesai')->count(),
+        ];
+
+        return view('admin.orders.index', compact('orders', 'counts', 'filter'));
     }
 
     public function adminPayments()
     {
-        return view('admin.payments.index');
+        $pendingPayments = Order::where('payment_status', 'pending')->latest()->get();
+        $historyPayments = Order::whereIn('payment_status', ['verified', 'rejected'])->latest()->get();
+
+        return view('admin.payments.index', compact('pendingPayments', 'historyPayments'));
     }
 
-    public function adminComplaints()
+    public function verifyPayment($id)
     {
-        return view('admin.complaints.index');
+        $order = Order::findOrFail($id);
+        $order->update([
+            'payment_status' => 'verified',
+            'status' => 'menunggu_mitra', // Otomatis diteruskan ke antrean mitra
+        ]);
+
+        return redirect()->back()->with('success', "Pembayaran {$order->order_number} berhasil diverifikasi! Pesanan diteruskan ke Mitra.");
+    }
+
+    public function rejectPayment($id)
+    {
+        $order = Order::findOrFail($id);
+        $order->update([
+            'payment_status' => 'rejected',
+            'status' => 'dibatalkan',
+        ]);
+
+        return redirect()->back()->with('error', "Pembayaran {$order->order_number} ditolak.");
     }
 }

@@ -7,9 +7,7 @@
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-gray-900">Dashboard Sistem Printing</h1>
-      <p class="text-xs sm:text-sm text-muted-foreground mt-1">
-        Selamat datang kembali, <strong>Harun Al Rasyid</strong>. Berikut rangkuman performa operasional hari ini.
-      </p>
+     
     </div>
     <div class="flex items-center gap-2.5">
       <button class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300">
