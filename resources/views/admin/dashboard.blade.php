@@ -7,13 +7,12 @@
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-gray-900">Dashboard Sistem Printing</h1>
-     
     </div>
     <div class="flex items-center gap-2.5">
-      <button class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300">
+      <a href="{{ route('dashboard.export') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300">
         <i data-lucide="download" class="h-3.5 w-3.5"></i>
         Export Laporan
-      </button>
+      </a>
       <a href="{{ route('pelanggan.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600">
         <i data-lucide="plus" class="h-3.5 w-3.5"></i>
         Tambah Pelanggan
@@ -32,11 +31,11 @@
         </div>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-gray-900">Rp 14.850.000</div>
+        <div class="text-2xl font-bold text-gray-900">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</div>
         <div class="mt-1 flex items-center gap-1.5 text-2xs text-emerald-600 font-semibold">
           <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
-          <span>+18.2%</span>
-          <span class="text-muted-foreground font-normal">dari bulan lalu</span>
+          <span>Terverifikasi</span>
+          <span class="text-muted-foreground font-normal">dari pembayaran lunas</span>
         </div>
       </div>
     </div>
@@ -50,11 +49,11 @@
         </div>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-gray-900">1.284</div>
+        <div class="text-2xl font-bold text-gray-900">{{ number_format($totalPelanggan, 0, ',', '.') }}</div>
         <div class="mt-1 flex items-center gap-1.5 text-2xs text-emerald-600 font-semibold">
           <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
-          <span>+12.5%</span>
-          <span class="text-muted-foreground font-normal">mahasiswa baru</span>
+          <span>Aktif</span>
+          <span class="text-muted-foreground font-normal">mahasiswa terdaftar</span>
         </div>
       </div>
     </div>
@@ -68,11 +67,11 @@
         </div>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-gray-900">3.456</div>
+        <div class="text-2xl font-bold text-gray-900">{{ number_format($totalPesanan, 0, ',', '.') }}</div>
         <div class="mt-1 flex items-center gap-1.5 text-2xs text-emerald-600 font-semibold">
-          <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
-          <span>+8.7%</span>
-          <span class="text-muted-foreground font-normal">antrean selesai</span>
+          <i data-lucide="check-circle" class="h-3.5 w-3.5"></i>
+          <span>{{ $pesananSelesai }} selesai</span>
+          <span class="text-muted-foreground font-normal">total transaksi</span>
         </div>
       </div>
     </div>
@@ -86,10 +85,10 @@
         </div>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-gray-900">98.4%</div>
+        <div class="text-2xl font-bold text-gray-900">{{ $tingkatKetepatan }}%</div>
         <div class="mt-1 flex items-center gap-1.5 text-2xs text-emerald-600 font-semibold">
           <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
-          <span>+2.1%</span>
+          <span>Optimal</span>
           <span class="text-muted-foreground font-normal">standar operasional</span>
         </div>
       </div>
@@ -103,7 +102,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-sm font-bold text-gray-900">Aktivitas Cetak Mingguan</h2>
-          <p class="text-2xs text-muted-foreground">Statistik jumlah berkas dicetak dan total pengunjung</p>
+          <p class="text-2xs text-muted-foreground">Statistik jumlah berkas dicetak berdasarkan hari</p>
         </div>
         <span class="rounded-md bg-gray-100 px-2 py-1 text-2xs font-semibold text-gray-600">7 Hari Terakhir</span>
       </div>
@@ -178,9 +177,9 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-sm font-bold text-gray-900">Pesanan Cetak Terbaru</h2>
-          <p class="text-2xs text-muted-foreground">Daftar transaksi masuk hari ini</p>
+          <p class="text-2xs text-muted-foreground">Daftar transaksi masuk terbaru dari database</p>
         </div>
-        <a href="{{ route('pelanggan.index') }}" class="inline-flex items-center gap-1 text-2xs font-semibold text-primary hover:underline">
+        <a href="{{ route('lembar.admin.orders') }}" class="inline-flex items-center gap-1 text-2xs font-semibold text-primary hover:underline">
           Lihat Semua <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
         </a>
       </div>
@@ -195,50 +194,31 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
+            @forelse($recentOrders as $order)
+            @php
+                $badge = match($order->status) {
+                    'selesai' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700'],
+                    'sedang_dicetak', 'siap_diantar' => ['label' => 'Diproses', 'class' => 'bg-blue-50 text-blue-700'],
+                    'dibatalkan' => ['label' => 'Dibatalkan', 'class' => 'bg-red-50 text-red-700'],
+                    default => ['label' => 'Antrean', 'class' => 'bg-amber-50 text-amber-700'],
+                };
+            @endphp
             <tr>
-              <td class="py-2.5 font-semibold text-gray-900">#ORD-9012</td>
+              <td class="py-2.5 font-semibold text-gray-900">#{{ $order->order_number }}</td>
               <td class="py-2.5">
-                <div class="font-medium text-gray-900">M. Harun Al Rasyid</div>
-                <div class="text-2xs text-muted-foreground">Laporan Praktikum (50 Lembar)</div>
+                <div class="font-medium text-gray-900">{{ $order->buyer_name }}</div>
+                <div class="text-2xs text-muted-foreground">{{ $order->file_name }}</div>
               </td>
-              <td class="py-2.5 font-semibold text-gray-900">Rp 25.000</td>
+              <td class="py-2.5 font-semibold text-gray-900">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
               <td class="py-2.5 text-right">
-                <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-700">Selesai</span>
+                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium {{ $badge['class'] }}">{{ $badge['label'] }}</span>
               </td>
             </tr>
+            @empty
             <tr>
-              <td class="py-2.5 font-semibold text-gray-900">#ORD-9011</td>
-              <td class="py-2.5">
-                <div class="font-medium text-gray-900">Keyla Syahrani</div>
-                <div class="text-2xs text-muted-foreground">Modul Praktikum (30 Lembar)</div>
-              </td>
-              <td class="py-2.5 font-semibold text-gray-900">Rp 15.000</td>
-              <td class="py-2.5 text-right">
-                <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-2xs font-medium text-blue-700">Diproses</span>
-              </td>
+              <td colspan="4" class="py-4 text-center text-2xs text-muted-foreground">Belum ada pesanan cetak.</td>
             </tr>
-            <tr>
-              <td class="py-2.5 font-semibold text-gray-900">#ORD-9010</td>
-              <td class="py-2.5">
-                <div class="font-medium text-gray-900">Alfiano Yudistira</div>
-                <div class="text-2xs text-muted-foreground">Skripsi Bab 1-5 (Hardcover)</div>
-              </td>
-              <td class="py-2.5 font-semibold text-gray-900">Rp 75.000</td>
-              <td class="py-2.5 text-right">
-                <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-700">Antrean</span>
-              </td>
-            </tr>
-            <tr>
-              <td class="py-2.5 font-semibold text-gray-900">#ORD-9009</td>
-              <td class="py-2.5">
-                <div class="font-medium text-gray-900">Rafi PCR</div>
-                <div class="text-2xs text-muted-foreground">Poster Seminar Full Color</div>
-              </td>
-              <td class="py-2.5 font-semibold text-gray-900">Rp 30.000</td>
-              <td class="py-2.5 text-right">
-                <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-700">Selesai</span>
-              </td>
-            </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -257,38 +237,42 @@
       </div>
 
       <div class="space-y-4">
+        @if($recentOrders->first())
         <div class="flex items-start gap-3">
           <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
             <i data-lucide="check-circle" class="h-4 w-4"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold text-gray-900">Pesanan #ORD-9012 telah diambil</p>
-            <p class="text-2xs text-muted-foreground">M. Harun Al Rasyid mengambil berkas di loket 1</p>
-            <span class="text-[10px] text-gray-400">2 menit yang lalu</span>
+            <p class="text-xs font-semibold text-gray-900">Pesanan #{{ $recentOrders->first()->order_number }}</p>
+            <p class="text-2xs text-muted-foreground">{{ $recentOrders->first()->buyer_name }} — {{ $recentOrders->first()->file_name }}</p>
+            <span class="text-[10px] text-gray-400">{{ $recentOrders->first()->created_at->diffForHumans() }}</span>
           </div>
         </div>
+        @endif
 
         <div class="flex items-start gap-3">
           <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-            <i data-lucide="file-text" class="h-4 w-4"></i>
+            <i data-lucide="user-check" class="h-4 w-4"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold text-gray-900">File dokumen baru diunggah</p>
-            <p class="text-2xs text-muted-foreground">Keyla Syahrani mengunggah file `modul_9.pdf`</p>
-            <span class="text-[10px] text-gray-400">14 menit yang lalu</span>
+            <p class="text-xs font-semibold text-gray-900">Antrean Verifikasi Akun</p>
+            <p class="text-2xs text-muted-foreground">Terdapat {{ $pendingVerifications }} akun menunggu persetujuan admin</p>
+            <span class="text-[10px] text-gray-400">Status terkini</span>
           </div>
         </div>
 
+        @if($latestComplaint)
         <div class="flex items-start gap-3">
           <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-            <i data-lucide="printer" class="h-4 w-4"></i>
+            <i data-lucide="alert-triangle" class="h-4 w-4"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold text-gray-900">Tinta Printer 02 hampir habis</p>
-            <p class="text-2xs text-muted-foreground">Peringatan otomatis: Sisa persentase tinta kuning 12%</p>
-            <span class="text-[10px] text-gray-400">1 jam yang lalu</span>
+            <p class="text-xs font-semibold text-gray-900">Tiket Komplain {{ $latestComplaint->ticket_number }}</p>
+            <p class="text-2xs text-muted-foreground">{{ $latestComplaint->title }} ({{ $latestComplaint->partner_name }})</p>
+            <span class="text-[10px] text-gray-400">{{ $latestComplaint->created_at->diffForHumans() }}</span>
           </div>
         </div>
+        @endif
       </div>
     </div>
   </div>
@@ -311,7 +295,7 @@
       </div>
       <div>
         <p class="text-2xs text-muted-foreground font-medium">Rata-rata Transaksi</p>
-        <p class="text-base font-bold text-gray-900">Rp 32.500</p>
+        <p class="text-base font-bold text-gray-900">Rp {{ number_format($rataRataTransaksi, 0, ',', '.') }}</p>
       </div>
     </div>
 
@@ -330,8 +314,8 @@
         <i data-lucide="layers" class="h-5 w-5"></i>
       </div>
       <div>
-        <p class="text-2xs text-muted-foreground font-medium">Total Kertas Hari Ini</p>
-        <p class="text-base font-bold text-gray-900">2.180 Lembar</p>
+        <p class="text-2xs text-muted-foreground font-medium">Total Pesanan Tuntas</p>
+        <p class="text-base font-bold text-gray-900">{{ $pesananSelesai }} Berkas</p>
       </div>
     </div>
   </div>
@@ -349,15 +333,9 @@
           labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
           datasets: [
             {
-              label: 'Pesanan Cetak',
-              data: [142, 186, 204, 268, 312, 120, 85],
+              label: 'Pesanan Cetak (Database)',
+              data: @json($chartPesanan),
               backgroundColor: '#6366f1',
-              borderRadius: 6,
-            },
-            {
-              label: 'Pengunjung Loket',
-              data: [210, 240, 280, 350, 420, 160, 110],
-              backgroundColor: '#e0e7ff',
               borderRadius: 6,
             }
           ]
@@ -379,6 +357,8 @@
               grid: { display: false }
             },
             y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 },
               border: { dash: [4, 4] },
               grid: { color: '#f1f5f9' }
             }

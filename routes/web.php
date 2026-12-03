@@ -30,7 +30,8 @@ Route::get('question/respon', [QuestionController::class, 'respon'])->name('ques
 Route::middleware(['checkislogin'])->group(function () {
     // Main Admin Dashboard
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard/export', [DashboardController::class, 'exportLaporan'])->name('dashboard.export');
     // Khusus Role Admin
     Route::middleware(['checkrole:admin'])->group(function () {
         // CRUD Pelanggan (Data Pembeli)

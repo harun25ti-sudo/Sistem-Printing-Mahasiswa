@@ -13,7 +13,7 @@
         </svg>
       </div>
       <div class="flex flex-col">
-        <span class="text-[19px] font-extrabold tracking-tight text-[#17231f] leading-none">lembar<span class="text-[#235b48]">.</span></span>
+        <span class="text-[19px] font-extrabold tracking-tight text-[#17231f] leading-none">PRINTING MAHASISWA<span class="text-[#235b48]">.</span></span>
         <span class="text-[11px] font-medium text-[#7f8a83] mt-0.5">layanan cetak kampus</span>
       </div>
     </a>

@@ -96,10 +96,21 @@ class LembarController extends Controller
         return redirect()->route('mitra.index');
     }
 
-   public function adminOrders(Request $request)
+public function adminOrders(Request $request)
     {
-        $filter = $request->query('status', 'all');
+        $filter      = $request->query('status', 'all');
+        $searchQuery = $request->query('q');
+
         $query = Order::latest();
+
+        if ($searchQuery) {
+            $query->where(function ($q) use ($searchQuery) {
+                $q->where('order_number', 'like', "%{$searchQuery}%")
+                  ->orWhere('buyer_name', 'like', "%{$searchQuery}%")
+                  ->orWhere('partner_name', 'like', "%{$searchQuery}%")
+                  ->orWhere('file_name', 'like', "%{$searchQuery}%");
+            });
+        }
 
         if ($filter === 'berjalan') {
             $query->whereIn('status', ['menunggu_bayar', 'menunggu_mitra', 'sedang_dicetak', 'siap_diantar']);
