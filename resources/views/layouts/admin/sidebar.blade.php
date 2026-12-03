@@ -94,7 +94,7 @@
           </span>
         </a>
 
-        <!-- 5. Pengaduan -->
+        <!-- 5. Komplain -->
         <a href="{{ url('lembar/admin/complaints') }}"
            class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
                   {{ request()->is('lembar/admin/complaints*') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
@@ -103,7 +103,7 @@
             <line x1="12" y1="9" x2="12" y2="13"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span class="flex-1">Pengaduan</span>
+          <span class="flex-1">Komplain</span>
         </a>
       </nav>
 

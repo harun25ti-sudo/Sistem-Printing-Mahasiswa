@@ -100,5 +100,8 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
         Route::patch('/payments/{id}/verify', [LembarController::class, 'verifyPayment'])->name('payments.verify');
         Route::patch('/payments/{id}/reject', [LembarController::class, 'rejectPayment'])->name('payments.reject');
         Route::get('/complaints', [LembarController::class, 'adminComplaints'])->name('complaints');
+        Route::get('/complaints', [LembarController::class, 'adminComplaints'])->name('complaints');
+        Route::patch('/complaints/{id}/reprint', [LembarController::class, 'reprintComplaint'])->name('complaints.reprint');
+        Route::patch('/complaints/{id}/resolve', [LembarController::class, 'resolveComplaint'])->name('complaints.resolve');
     });
 });

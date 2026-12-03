@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\Complaint;
 use App\Models\Order;
 use Illuminate\Http\Request;
 
@@ -146,5 +147,35 @@ class LembarController extends Controller
         ]);
 
         return redirect()->back()->with('error', "Pembayaran {$order->order_number} ditolak.");
+    }
+    public function adminComplaints()
+    {
+        $activeComplaints = Complaint::whereIn('status', ['open', 'reprint_ordered'])->latest()->get();
+        $resolvedComplaints = Complaint::where('status', 'resolved')->latest()->get();
+
+        return view('admin.complaints.index', compact('activeComplaints', 'resolvedComplaints'));
+    }
+
+    public function reprintComplaint($id)
+    {
+        $complaint = Complaint::findOrFail($id);
+        $complaint->update([
+            'status' => 'reprint_ordered',
+            'order_status_note' => 'Perintah Cetak Ulang Dikirim ke Mitra',
+        ]);
+
+        return redirect()->back()->with('success', "Notifikasi konfirmasi cetak ulang untuk tiket {$complaint->ticket_number} telah dikirimkan ke {$complaint->partner_name}.");
+    }
+
+    public function resolveComplaint($id)
+    {
+        $complaint = Complaint::findOrFail($id);
+        $complaint->update([
+            'status' => 'resolved',
+            'order_status_note' => 'Kasus Selesai',
+            'resolution_note' => 'Komplain telah ditindaklanjuti dan diselesaikan oleh Admin.',
+        ]);
+
+        return redirect()->back()->with('success', "Komplain {$complaint->ticket_number} ditandai selesai dan solusi telah dikirimkan ke pelanggan.");
     }
 }
