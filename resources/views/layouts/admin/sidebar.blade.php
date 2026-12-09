@@ -107,47 +107,6 @@
         </a>
       </nav>
 
-      <!-- Sub Group: Master Data Pengguna -->
-      <div class="mt-6 pt-4 border-t border-[#e4e9e3]">
-        <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2">
-          Master Data
-        </div>
-        <nav class="space-y-1">
-          <!-- Pelanggan -->
-          <a href="{{ route('pelanggan.index') }}"
-             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[12.5px] font-medium transition-all duration-150
-                    {{ request()->routeIs('pelanggan.*') ? 'bg-[#e6f0e9] text-[#194333] font-semibold' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
-            <i data-lucide="user" class="h-4 w-4"></i>
-            <span class="flex-1">Data Pelanggan</span>
-          </a>
-
-          <!-- Mitra -->
-          <a href="{{ route('mitra.index') }}"
-             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[12.5px] font-medium transition-all duration-150
-                    {{ request()->routeIs('mitra.*') ? 'bg-[#e6f0e9] text-[#194333] font-semibold' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
-            <i data-lucide="store" class="h-4 w-4"></i>
-            <span class="flex-1">Data Mitra</span>
-          </a>
-
-          <!-- Kurir -->
-          <a href="{{ route('kurir.index') }}"
-             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[12.5px] font-medium transition-all duration-150
-                    {{ request()->routeIs('kurir.*') ? 'bg-[#e6f0e9] text-[#194333] font-semibold' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
-            <i data-lucide="truck" class="h-4 w-4"></i>
-            <span class="flex-1">Data Kurir</span>
-          </a>
-
-          <!-- User / Ganti Role -->
-          <a href="{{ route('user.index') }}"
-             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[12.5px] font-medium transition-all duration-150
-                    {{ request()->routeIs('user.*') ? 'bg-[#e6f0e9] text-[#194333] font-semibold' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
-            <i data-lucide="shield-check" class="h-4 w-4"></i>
-            <span class="flex-1">Data User</span>
-          </a>
-        </nav>
-      </div>
-    </div>
-
     <!-- User Mini di Bagian Bawah + Fitur LOGOUT -->
     <div class="pt-4 border-t border-[#e4e9e3]">
       @auth
