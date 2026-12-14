@@ -62,11 +62,8 @@ Route::middleware(['checkislogin'])->group(function () {
 | Terintegrasi dengan Tabler Core + Desain Khas Lembar
 */
 Route::prefix('lembar')->name('lembar.')->group(function () {
-    // Beranda & Interactive Workbench
-    Route::get('/', [LembarController::class, 'index'])->name('index');
-
     // Role: Pembeli (Buyer)
-    Route::prefix('buyer')->name('buyer.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:pelanggan'])->prefix('buyer')->name('buyer.')->group(function () {
         Route::get('/home', [LembarController::class, 'buyerHome'])->name('home');
         Route::get('/marketplace', [LembarController::class, 'buyerMarketplace'])->name('marketplace');
         Route::get('/orders', [LembarController::class, 'buyerOrders'])->name('orders');
@@ -75,7 +72,7 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     });
 
     // Role: Mitra Printing (Partner)
-    Route::prefix('partner')->name('partner.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:mitra'])->prefix('partner')->name('partner.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'partnerDashboard'])->name('dashboard');
         Route::get('/incoming', [LembarController::class, 'partnerIncoming'])->name('incoming');
         Route::get('/queue', [LembarController::class, 'partnerQueue'])->name('queue');
@@ -85,14 +82,14 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     });
 
     // Role: Kurir (Courier)
-    Route::prefix('courier')->name('courier.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:kurir'])->prefix('courier')->name('courier.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'courierDashboard'])->name('dashboard');
         Route::get('/tasks', [LembarController::class, 'courierTasks'])->name('tasks');
         Route::get('/history', [LembarController::class, 'courierHistory'])->name('history');
     });
 
     // Role: Administrator (Admin)
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'adminDashboard'])->name('dashboard');
         Route::get('/partners', [LembarController::class, 'adminPartners'])->name('partners');
         Route::get('/orders', [LembarController::class, 'adminOrders'])->name('orders');
