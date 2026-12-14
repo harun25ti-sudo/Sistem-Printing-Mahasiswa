@@ -70,6 +70,64 @@
             <span class="flex-1">Profil akun</span>
           </a>
         </nav>
+      @elseif(auth()->user()?->role === 'mitra')
+        @php
+          $mitraUser = auth()->user();
+          $mitraProfile = \App\Models\Mitra::where('email', $mitraUser->email)->first();
+          $incomingPartnerCount = $mitraProfile
+              ? \App\Models\Order::where('partner_name', $mitraProfile->nama_toko)->where('status', 'menunggu_mitra')->count()
+              : 0;
+          $queuePartnerCount = $mitraProfile
+              ? \App\Models\Order::where('partner_name', $mitraProfile->nama_toko)->where('status', 'sedang_dicetak')->count()
+              : 0;
+        @endphp
+        <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">
+          Menu mitra
+        </div>
+        <nav class="space-y-1">
+          <a href="{{ route('lembar.partner.dashboard') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.dashboard') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="layout-grid" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Ringkasan</span>
+          </a>
+          <a href="{{ route('lembar.partner.incoming') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.incoming') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="inbox" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Pesanan masuk</span>
+            @if($incomingPartnerCount > 0)
+              <span class="rounded-full bg-[#e6f0e9] px-2 py-0.5 text-[11px] font-bold text-[#194333]">{{ $incomingPartnerCount }}</span>
+            @endif
+          </a>
+          <a href="{{ route('lembar.partner.queue') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.queue') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="clock" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Antrean cetak</span>
+            @if($queuePartnerCount > 0)
+              <span class="rounded-full bg-[#e6f0e9] px-2 py-0.5 text-[11px] font-bold text-[#194333]">{{ $queuePartnerCount }}</span>
+            @endif
+          </a>
+          <a href="{{ route('lembar.partner.services') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.services') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="settings" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Layanan & harga</span>
+          </a>
+          <a href="{{ route('lembar.partner.schedule') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.schedule') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="calendar-clock" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Jadwal & kapasitas</span>
+          </a>
+          <a href="{{ route('lembar.partner.revenue') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.partner.revenue') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="wallet" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Pendapatan</span>
+          </a>
+        </nav>
       @else
       <!-- Section Label -->
       <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">

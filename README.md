@@ -86,12 +86,12 @@ Aturan akses yang berlaku sekarang:
 
 | URL | Nama route | Fungsi | Status |
 |---|---|---|---|
-| `/lembar/partner/dashboard` | `lembar.partner.dashboard` | Ringkasan mitra | Preview statis |
-| `/lembar/partner/incoming` | `lembar.partner.incoming` | Pesanan masuk (terima/tolak) | Preview statis |
-| `/lembar/partner/queue` | `lembar.partner.queue` | Antrean cetak | Preview statis |
-| `/lembar/partner/services` | `lembar.partner.services` | Atur layanan, harga, kapasitas | Preview statis |
-| `/lembar/partner/schedule` | `lembar.partner.schedule` | Jadwal kerja | Preview statis |
-| `/lembar/partner/revenue` | `lembar.partner.revenue` | Pendapatan | Preview statis |
+| `/lembar/partner/dashboard` | `lembar.partner.dashboard` | Ringkasan mitra (statistik & pesanan terbaru dari DB) | ✅ |
+| `/lembar/partner/incoming` | `lembar.partner.incoming` | Pesanan masuk (terima/tolak ke DB) | ✅ |
+| `/lembar/partner/queue` | `lembar.partner.queue` | Antrean cetak (tandai siap diantar ke DB) | ✅ |
+| `/lembar/partner/services` | `lembar.partner.services` | Atur layanan & harga (update `mitra` di DB) | ✅ |
+| `/lembar/partner/schedule` | `lembar.partner.schedule` | Jadwal & kapasitas (update status & kapasitas di DB) | ✅ |
+| `/lembar/partner/revenue` | `lembar.partner.revenue` | Pendapatan terverifikasi dari DB | ✅ |
 
 ### 4.3 Kurir (Courier), `/lembar/courier/`
 

@@ -1,12 +1,41 @@
-@extends('layouts.workspace')
-
-@section('title', 'Jadwal & Kapasitas — Lembar')
-@section('page-title', 'Jadwal dan kapasitas')
+@extends('layouts.admin.app')
 
 @section('content')
-<section class="page active" id="page-partner-schedule" data-title="Jadwal dan kapasitas">
-<div class="page-head"><div><h1>Jadwal dan kapasitas.</h1><p>Atur kapan layanan tersedia dan berapa pesanan yang bisa diterima.</p></div><button class="btn" data-action="save-schedule">Simpan perubahan</button></div>
-        <div class="panel"><div class="panel-head"><div><h3>Jam operasional mingguan</h3><p>Contoh jadwal Mitra Print Sudut</p></div></div><div id="schedule-list"></div></div>
-        <div class="panel" style="margin-top:15px"><div class="panel-head"><div><h3>Batas pesanan aktif</h3><p>Atur jumlah pekerjaan yang dapat ditangani bersamaan.</p></div></div><div class="field" style="max-width:260px"><label for="capacity-input">Maksimal pesanan aktif</label><input class="input-control" id="capacity-input" type="number" min="1" max="50" value="6"></div><p class="inline-note">Untuk versi produksi, kapasitas sebaiknya dihitung per tanggal dan rentang waktu, bukan hanya satu angka global.</p></div>
-</section>
+<div class="py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="flex items-center gap-2 text-sm text-muted-foreground">
+            <li><a href="{{ route('lembar.partner.dashboard') }}" class="hover:text-gray-900 transition-colors"><i data-lucide="home" class="h-4 w-4 inline -mt-0.5"></i></a></li>
+            <li class="text-gray-400">/</li>
+            <li class="font-medium text-gray-900">Jadwal & Kapasitas</li>
+        </ol>
+    </nav>
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Jadwal & Kapasitas</h1>
+        <p class="mt-1 text-sm text-muted-foreground">Atur status buka/tutup toko dan batas antrean cetak aktif ({{ $activeQueue }}/{{ $mitra->kapasitas_maks }} sedang berjalan).</p>
+    </div>
+
+    @if(session('success'))
+        <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 max-w-xl">{{ session('success') }}</div>
+    @endif
+
+    <div class="rounded-xl border border-border bg-white p-6 shadow-sm max-w-xl">
+        <form action="{{ route('lembar.partner.schedule.update') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PATCH')
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Status Operasional Toko</label>
+                <select name="status" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" required>
+                    <option value="aktif" {{ $mitra->status === 'aktif' ? 'selected' : '' }}>Buka (Menerima pesanan)</option>
+                    <option value="nonaktif" {{ $mitra->status !== 'aktif' ? 'selected' : '' }}>Tutup sementara</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Kapasitas Maksimal Antrean Cetak</label>
+                <input type="number" name="kapasitas_maks" value="{{ old('kapasitas_maks', $mitra->kapasitas_maks ?? 6) }}" min="1" max="100" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" required>
+            </div>
+            <button type="submit" class="rounded-lg bg-[#194333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143528]">Simpan Pengaturan</button>
+        </form>
+    </div>
+</div>
 @endsection

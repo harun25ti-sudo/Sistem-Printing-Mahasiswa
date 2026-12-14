@@ -82,9 +82,14 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     Route::middleware(['checkislogin', 'checkrole:mitra'])->prefix('partner')->name('partner.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'partnerDashboard'])->name('dashboard');
         Route::get('/incoming', [LembarController::class, 'partnerIncoming'])->name('incoming');
+        Route::patch('/incoming/{id}/accept', [LembarController::class, 'acceptPartnerOrder'])->name('incoming.accept');
+        Route::patch('/incoming/{id}/reject', [LembarController::class, 'rejectPartnerOrder'])->name('incoming.reject');
         Route::get('/queue', [LembarController::class, 'partnerQueue'])->name('queue');
+        Route::patch('/queue/{id}/ready', [LembarController::class, 'markPartnerOrderReady'])->name('queue.ready');
         Route::get('/services', [LembarController::class, 'partnerServices'])->name('services');
+        Route::patch('/services', [LembarController::class, 'updatePartnerServices'])->name('services.update');
         Route::get('/schedule', [LembarController::class, 'partnerSchedule'])->name('schedule');
+        Route::patch('/schedule', [LembarController::class, 'updatePartnerSchedule'])->name('schedule.update');
         Route::get('/revenue', [LembarController::class, 'partnerRevenue'])->name('revenue');
     });
 

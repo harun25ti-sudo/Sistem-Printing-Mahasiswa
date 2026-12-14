@@ -243,35 +243,134 @@ class LembarController extends Controller
         return redirect()->route('lembar.buyer.profile')->with('success', 'Profil berhasil diperbarui.');
     }
 
+    private function currentMitra()
+    {
+        $user = Auth::user();
+        return Mitra::firstOrCreate(
+            ['email' => $user->email],
+            [
+                'nama_toko' => $user->name,
+                'nama_pemilik' => $user->name,
+                'phone' => '-',
+                'alamat' => '-',
+                'harga_bw' => 300,
+                'harga_warna' => 1000,
+                'kapasitas_maks' => 6,
+            ]
+        );
+    }
+
+    private function partnerOrdersQuery(Mitra $mitra)
+    {
+        return Order::where('partner_name', $mitra->nama_toko);
+    }
+
     // Role: Partner
     public function partnerDashboard()
     {
-        return view('lembar.partner.dashboard', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        $incomingCount = $this->partnerOrdersQuery($mitra)->where('status', 'menunggu_mitra')->count();
+        $queueCount = $this->partnerOrdersQuery($mitra)->where('status', 'sedang_dicetak')->count();
+        $completedCount = $this->partnerOrdersQuery($mitra)->where('status', 'selesai')->count();
+        $totalRevenue = $this->partnerOrdersQuery($mitra)->where('payment_status', 'verified')->sum('total_amount');
+        $recentOrders = $this->partnerOrdersQuery($mitra)->latest()->take(5)->get();
+
+        return view('lembar.partner.dashboard', compact(
+            'mitra', 'incomingCount', 'queueCount', 'completedCount', 'totalRevenue', 'recentOrders'
+        ));
     }
 
     public function partnerIncoming()
     {
-        return view('lembar.partner.incoming', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        $orders = $this->partnerOrdersQuery($mitra)->where('status', 'menunggu_mitra')->latest()->get();
+        return view('lembar.partner.incoming', compact('mitra', 'orders'));
+    }
+
+    public function acceptPartnerOrder($id)
+    {
+        $mitra = $this->currentMitra();
+        $order = $this->partnerOrdersQuery($mitra)->where('id', $id)->firstOrFail();
+        $order->update(['status' => 'sedang_dicetak']);
+        return redirect()->route('lembar.partner.incoming')->with('success', "Pesanan {$order->order_number} diterima dan masuk antrean cetak.");
+    }
+
+    public function rejectPartnerOrder($id)
+    {
+        $mitra = $this->currentMitra();
+        $order = $this->partnerOrdersQuery($mitra)->where('id', $id)->firstOrFail();
+        $order->update(['status' => 'dibatalkan']);
+        return redirect()->route('lembar.partner.incoming')->with('success', "Pesanan {$order->order_number} ditolak.");
     }
 
     public function partnerQueue()
     {
-        return view('lembar.partner.queue', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        $orders = $this->partnerOrdersQuery($mitra)->where('status', 'sedang_dicetak')->oldest()->get();
+        return view('lembar.partner.queue', compact('mitra', 'orders'));
+    }
+
+    public function markPartnerOrderReady($id)
+    {
+        $mitra = $this->currentMitra();
+        $order = $this->partnerOrdersQuery($mitra)->where('id', $id)->firstOrFail();
+        $order->update(['status' => 'siap_diantar']);
+        return redirect()->route('lembar.partner.queue')->with('success', "Pesanan {$order->order_number} ditandai siap diantar.");
     }
 
     public function partnerServices()
     {
-        return view('lembar.partner.services', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        return view('lembar.partner.services', compact('mitra'));
+    }
+
+    public function updatePartnerServices(Request $request)
+    {
+        $mitra = $this->currentMitra();
+        $data = $request->validate([
+            'nama_toko' => 'required|string|max:120',
+            'lokasi' => 'nullable|string|max:120',
+            'alamat' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string|max:500',
+            'harga_bw' => 'required|integer|min:50',
+            'harga_warna' => 'required|integer|min:100',
+        ]);
+
+        $mitra->update([
+            ...$data,
+            'cetak_warna' => $request->boolean('cetak_warna'),
+            'layanan_antar' => $request->boolean('layanan_antar'),
+            'near_campus' => $request->boolean('near_campus'),
+        ]);
+
+        return redirect()->route('lembar.partner.services')->with('success', 'Layanan dan harga berhasil diperbarui.');
     }
 
     public function partnerSchedule()
     {
-        return view('lembar.partner.schedule', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        $activeQueue = $this->partnerOrdersQuery($mitra)->where('status', 'sedang_dicetak')->count();
+        return view('lembar.partner.schedule', compact('mitra', 'activeQueue'));
+    }
+
+    public function updatePartnerSchedule(Request $request)
+    {
+        $mitra = $this->currentMitra();
+        $data = $request->validate([
+            'status' => 'required|in:aktif,nonaktif',
+            'kapasitas_maks' => 'required|integer|min:1|max:100',
+        ]);
+        $mitra->update($data);
+        return redirect()->route('lembar.partner.schedule')->with('success', 'Jadwal & kapasitas berhasil diperbarui.');
     }
 
     public function partnerRevenue()
     {
-        return view('lembar.partner.revenue', ['defaultRole' => 'partner']);
+        $mitra = $this->currentMitra();
+        $orders = $this->partnerOrdersQuery($mitra)->where('payment_status', 'verified')->latest()->get();
+        $totalRevenue = $orders->sum('total_amount');
+        $completedRevenue = $orders->where('status', 'selesai')->sum('total_amount');
+        return view('lembar.partner.revenue', compact('mitra', 'orders', 'totalRevenue', 'completedRevenue'));
     }
 
     // Role: Courier
