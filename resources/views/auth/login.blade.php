@@ -1,6 +1,6 @@
 @extends('layouts.auth.app')
 
-@section('title', 'Masuk — Lembar Sistem Printing')
+@section('title', 'Masuk — Printing Mahasiswa')
 
 @section('content')
   <div class="w-full max-w-md">
@@ -13,7 +13,7 @@
             <path d="M7 14h10v7H7zM17 11h.01"/>
           </svg>
         </div>
-        <span class="text-2xl font-black tracking-tight text-[#17231f]">lembar<span class="text-[#235b48]">.</span></span>
+        <span class="text-2xl font-black tracking-tight text-[#17231f]">Printing <span class="text-[#235b48]">Mahasiswa</span></span>
       </a>
       <h1 class="text-xl font-bold tracking-tight text-[#17231f]">Selamat datang kembali</h1>
       <p class="text-xs text-[#7f8a83] mt-1">Masuk ke akun Anda (Pelanggan, Mitra, Kurir, atau Admin)</p>
@@ -97,27 +97,10 @@
           <i data-lucide="arrow-right" class="h-4 w-4"></i>
         </button>
       </form>
-
-      <!-- Quick Role Info -->
-      <div class="mt-6 pt-5 border-t border-[#e4e9e3]">
-        <p class="text-[11px] text-[#7f8a83] text-center mb-3">Akun demo default yang tersedia:</p>
-        <div class="grid grid-cols-2 gap-2 text-2xs">
-          <div class="p-2 rounded-lg bg-[#f8f9f6] border border-[#e4e9e3]">
-            <strong class="text-gray-900 block font-semibold">Admin / Pengguna:</strong>
-            <span class="text-muted-foreground block truncate">harun25ti@pcr.ac.id</span>
-          </div>
-          <div class="p-2 rounded-lg bg-[#f8f9f6] border border-[#e4e9e3]">
-            <strong class="text-gray-900 block font-semibold">Password:</strong>
-            <span class="text-muted-foreground block">password123</span>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Register Link -->
     <div class="text-center mt-6">
-      <p class="text-xs text-[#7f8a83]">
-        Belum memiliki akun?
         <a href="{{ route('register') }}" class="font-bold text-[#235b48] hover:underline">Daftar akun baru di sini</a>
       </p>
     </div>

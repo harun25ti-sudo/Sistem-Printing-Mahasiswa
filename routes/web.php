@@ -30,7 +30,8 @@ Route::get('question/respon', [QuestionController::class, 'respon'])->name('ques
 Route::middleware(['checkislogin'])->group(function () {
     // Main Admin Dashboard
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard/export', [DashboardController::class, 'exportLaporan'])->name('dashboard.export');
     // Khusus Role Admin
     Route::middleware(['checkrole:admin'])->group(function () {
         // CRUD Pelanggan (Data Pembeli)
@@ -94,6 +95,11 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
         Route::get('/partners', [LembarController::class, 'adminPartners'])->name('partners');
         Route::get('/orders', [LembarController::class, 'adminOrders'])->name('orders');
         Route::get('/payments', [LembarController::class, 'adminPayments'])->name('payments');
+        Route::patch('/payments/{id}/verify', [LembarController::class, 'verifyPayment'])->name('payments.verify');
+        Route::patch('/payments/{id}/reject', [LembarController::class, 'rejectPayment'])->name('payments.reject');
         Route::get('/complaints', [LembarController::class, 'adminComplaints'])->name('complaints');
+        Route::get('/complaints', [LembarController::class, 'adminComplaints'])->name('complaints');
+        Route::patch('/complaints/{id}/reprint', [LembarController::class, 'reprintComplaint'])->name('complaints.reprint');
+        Route::patch('/complaints/{id}/resolve', [LembarController::class, 'resolveComplaint'])->name('complaints.resolve');
     });
 });
