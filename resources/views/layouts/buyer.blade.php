@@ -15,13 +15,13 @@
   @stack('styles')
 </head>
 <body data-default-role="buyer">
-  <div class="app-layout">
+  <div class="app-shell">
     @include('components.lembar.sidebar')
 
-    <main class="main-content">
+    <main class="main">
       @include('components.lembar.topbar', ['pageTitle' => $__env->yieldContent('page-title', 'Beranda')])
 
-      <div class="content-scroll">
+      <div class="content">
         @yield('content')
       </div>
     </main>

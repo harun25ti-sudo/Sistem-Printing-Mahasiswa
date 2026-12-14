@@ -13,6 +13,17 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $role = auth()->user()?->role;
+        if ($role === 'pelanggan') {
+            return redirect()->route('lembar.buyer.home');
+        }
+        if ($role === 'mitra') {
+            return redirect()->route('lembar.partner.dashboard');
+        }
+        if ($role === 'kurir') {
+            return redirect()->route('lembar.courier.dashboard');
+        }
+
         // 1. Statistik Utama dari Database
         $totalPendapatan = Order::where('payment_status', 'verified')->sum('total_amount');
         $totalPelanggan  = User::where('role', 'pelanggan')->count();

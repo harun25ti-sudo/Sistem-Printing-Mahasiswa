@@ -28,12 +28,12 @@ Route::get('question/respon', [QuestionController::class, 'respon'])->name('ques
 
 // Protected Routes (Wajib Login)
 Route::middleware(['checkislogin'])->group(function () {
-    // Main Admin Dashboard
+    // Main Dashboard (dispatch by role)
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard/export', [DashboardController::class, 'exportLaporan'])->name('dashboard.export');
     // Khusus Role Admin
     Route::middleware(['checkrole:admin'])->group(function () {
+        Route::get('/dashboard/export', [DashboardController::class, 'exportLaporan'])->name('dashboard.export');
         // CRUD Pelanggan (Data Pembeli)
         Route::resource('pelanggan', PelangganController::class);
 
@@ -68,8 +68,14 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
         Route::get('/home', [LembarController::class, 'buyerHome'])->name('home');
         Route::get('/marketplace', [LembarController::class, 'buyerMarketplace'])->name('marketplace');
         Route::get('/orders', [LembarController::class, 'buyerOrders'])->name('orders');
+        Route::post('/orders', [LembarController::class, 'storeOrder'])->name('orders.store');
+        Route::post('/orders/{id}/payment', [LembarController::class, 'uploadPayment'])->name('orders.payment');
         Route::get('/addresses', [LembarController::class, 'buyerAddresses'])->name('addresses');
+        Route::post('/addresses', [LembarController::class, 'storeAddress'])->name('addresses.store');
+        Route::patch('/addresses/{id}/primary', [LembarController::class, 'setPrimaryAddress'])->name('addresses.primary');
+        Route::delete('/addresses/{id}', [LembarController::class, 'deleteAddress'])->name('addresses.destroy');
         Route::get('/profile', [LembarController::class, 'buyerProfile'])->name('profile');
+        Route::patch('/profile', [LembarController::class, 'updateBuyerProfile'])->name('profile.update');
     });
 
     // Role: Mitra Printing (Partner)

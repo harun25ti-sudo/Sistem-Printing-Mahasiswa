@@ -25,6 +25,52 @@
   <!-- Navigation Menu -->
   <div class="flex-1 overflow-y-auto px-4 py-5 flex flex-col justify-between">
     <div>
+      @if(auth()->user()?->role === 'pelanggan')
+        @php
+          $buyerUser = auth()->user();
+          $activeBuyerOrdersCount = \App\Models\Order::where(function ($q) use ($buyerUser) {
+              $q->where('user_id', $buyerUser->id)->orWhere('buyer_name', $buyerUser->name);
+          })->whereNotIn('status', ['selesai', 'dibatalkan', 'dibatalakan'])->count();
+        @endphp
+        <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">
+          Menu pembeli
+        </div>
+        <nav class="space-y-1">
+          <a href="{{ route('lembar.buyer.home') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.buyer.home') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="home" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Beranda</span>
+          </a>
+          <a href="{{ route('lembar.buyer.marketplace') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.buyer.marketplace') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="store" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Cari mitra</span>
+          </a>
+          <a href="{{ route('lembar.buyer.orders') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.buyer.orders') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="file-text" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Pesanan saya</span>
+            @if($activeBuyerOrdersCount > 0)
+              <span class="rounded-full bg-[#e6f0e9] px-2 py-0.5 text-[11px] font-bold text-[#194333]">{{ $activeBuyerOrdersCount }}</span>
+            @endif
+          </a>
+          <a href="{{ route('lembar.buyer.addresses') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.buyer.addresses') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="map-pin" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Alamat saya</span>
+          </a>
+          <a href="{{ route('lembar.buyer.profile') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.buyer.profile') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="user" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Profil akun</span>
+          </a>
+        </nav>
+      @else
       <!-- Section Label -->
       <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">
         Menu admin
@@ -106,6 +152,7 @@
           <span class="flex-1">Komplain</span>
         </a>
       </nav>
+      @endif
 
     <!-- User Mini di Bagian Bawah + Fitur LOGOUT -->
     <div class="pt-4 border-t border-[#e4e9e3]">

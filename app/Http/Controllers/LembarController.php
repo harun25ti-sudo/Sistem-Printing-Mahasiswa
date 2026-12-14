@@ -1,8 +1,13 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\Address;
 use App\Models\Complaint;
+use App\Models\Mitra;
 use App\Models\Order;
+use App\Models\Pelanggan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class LembarController extends Controller
 {
@@ -12,30 +17,230 @@ class LembarController extends Controller
         return view('lembar.index');
     }
 
+    private function buyerOrdersQuery()
+    {
+        $user = Auth::user();
+        return Order::where(function ($q) use ($user) {
+            $q->where('user_id', $user->id)
+              ->orWhere('buyer_name', $user->name);
+        });
+    }
+
     // Role: Buyer
     public function buyerHome()
     {
-        return view('lembar.buyer.home');
+        $user = Auth::user();
+        $totalOrders = $this->buyerOrdersQuery()->count();
+        $activeOrders = $this->buyerOrdersQuery()
+            ->whereNotIn('status', ['selesai', 'dibatalakan', 'dibatalkan'])
+            ->count();
+        $latestOrder = $this->buyerOrdersQuery()->latest()->first();
+        $primaryAddress = Address::where('user_id', $user->id)->where('is_primary', true)->first()
+            ?? Address::where('user_id', $user->id)->first();
+        $partners = Mitra::where('status', 'active')->orderByDesc('rating')->take(3)->get();
+        if ($partners->isEmpty()) {
+            $partners = Mitra::orderByDesc('rating')->take(3)->get();
+        }
+
+        return view('lembar.buyer.home', compact(
+            'user', 'totalOrders', 'activeOrders', 'latestOrder', 'primaryAddress', 'partners'
+        ));
     }
 
-    public function buyerMarketplace()
+    public function buyerMarketplace(Request $request)
     {
-        return view('lembar.buyer.marketplace');
+        $query = Mitra::query();
+
+        if ($request->filled('filter')) {
+            match ($request->filter) {
+                'near' => $query->where('near_campus', true),
+                'color' => $query->where('cetak_warna', true),
+                'delivery' => $query->where('layanan_antar', true),
+                default => null,
+            };
+        }
+
+        match ($request->input('sort')) {
+            'price' => $query->orderBy('harga_bw'),
+            'name' => $query->orderBy('nama_toko'),
+            default => $query->orderByDesc('rating'),
+        };
+
+        $partners = $query->get();
+
+        return view('lembar.buyer.marketplace', compact('partners'));
     }
 
-    public function buyerOrders()
+    public function buyerOrders(Request $request)
     {
-        return view('lembar.buyer.orders');
+        $query = $this->buyerOrdersQuery();
+
+        if ($request->filled('filter')) {
+            match ($request->filter) {
+                'active' => $query->whereNotIn('status', ['selesai', 'dibatalkan', 'dibatalakan']),
+                'done' => $query->where('status', 'selesai'),
+                'issue' => $query->where(function ($q) {
+                    $q->where('payment_status', 'rejected')->orWhere('status', 'dibatalkan');
+                }),
+                default => null,
+            };
+        }
+
+        $orders = $query->latest()->get();
+        $partners = Mitra::orderBy('nama_toko')->get();
+
+        return view('lembar.buyer.orders', compact('orders', 'partners'));
+    }
+
+    public function storeOrder(Request $request)
+    {
+        $data = $request->validate([
+            'mitra_id' => 'required|exists:mitra,mitra_id',
+            'document' => 'required|file|mimes:pdf,doc,docx|max:10240',
+            'paper_size' => 'required|in:A4,F4,A3',
+            'color_mode' => 'required|in:bw,color',
+            'pages' => 'required|integer|min:1|max:2000',
+            'copies' => 'required|integer|min:1|max:100',
+        ]);
+
+        $mitra = Mitra::findOrFail($data['mitra_id']);
+        $unitPrice = $data['color_mode'] === 'color' ? (int) $mitra->harga_warna : (int) $mitra->harga_bw;
+        $totalAmount = max(1000, $unitPrice * (int) $data['pages'] * (int) $data['copies']);
+
+        $file = $request->file('document');
+        $filePath = $file->store('orders/documents', 'public');
+        $colorLabel = $data['color_mode'] === 'color' ? 'Berwarna' : 'Hitam putih';
+
+        Order::create([
+            'user_id' => Auth::id(),
+            'order_number' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+            'file_name' => $file->getClientOriginalName(),
+            'file_path' => $filePath,
+            'print_specs' => "{$data['paper_size']} · {$colorLabel} · {$data['pages']} hal · {$data['copies']} salinan",
+            'buyer_name' => Auth::user()->name,
+            'partner_name' => $mitra->nama_toko,
+            'total_amount' => $totalAmount,
+            'status' => 'menunggu_bayar',
+            'payment_status' => 'pending',
+        ]);
+
+        return redirect()->route('lembar.buyer.orders')->with('success', 'Pesanan berhasil dibuat. Silakan upload bukti pembayaran.');
+    }
+
+    public function uploadPayment(Request $request, $id)
+    {
+        $order = $this->buyerOrdersQuery()->where('id', $id)->firstOrFail();
+
+        $data = $request->validate([
+            'payment_method' => 'required|string|max:50',
+            'sender_account' => 'required|string|max:100',
+            'payment_proof' => 'required|image|max:5120',
+        ]);
+
+        $proofPath = $request->file('payment_proof')->store('orders/payments', 'public');
+
+        $order->update([
+            'payment_method' => $data['payment_method'],
+            'sender_account' => $data['sender_account'],
+            'payment_proof' => $proofPath,
+            'payment_uploaded_at' => now(),
+            'payment_status' => 'pending',
+        ]);
+
+        return redirect()->route('lembar.buyer.orders')->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.');
     }
 
     public function buyerAddresses()
     {
-        return view('lembar.buyer.addresses');
+        $addresses = Address::where('user_id', Auth::id())->orderByDesc('is_primary')->latest()->get();
+        return view('lembar.buyer.addresses', compact('addresses'));
+    }
+
+    public function storeAddress(Request $request)
+    {
+        $data = $request->validate([
+            'label' => 'required|string|max:60',
+            'recipient_name' => 'required|string|max:100',
+            'phone' => 'required|string|max:30',
+            'address_line' => 'required|string|max:500',
+            'notes' => 'nullable|string|max:255',
+            'is_primary' => 'nullable|boolean',
+        ]);
+
+        $isPrimary = $request->boolean('is_primary') || !Address::where('user_id', Auth::id())->exists();
+        if ($isPrimary) {
+            Address::where('user_id', Auth::id())->update(['is_primary' => false]);
+        }
+
+        Address::create([
+            'user_id' => Auth::id(),
+            'label' => $data['label'],
+            'recipient_name' => $data['recipient_name'],
+            'phone' => $data['phone'],
+            'address_line' => $data['address_line'],
+            'notes' => $data['notes'] ?? null,
+            'is_primary' => $isPrimary,
+        ]);
+
+        return redirect()->route('lembar.buyer.addresses')->with('success', 'Alamat berhasil disimpan.');
+    }
+
+    public function setPrimaryAddress($id)
+    {
+        $address = Address::where('user_id', Auth::id())->findOrFail($id);
+        Address::where('user_id', Auth::id())->update(['is_primary' => false]);
+        $address->update(['is_primary' => true]);
+
+        return redirect()->route('lembar.buyer.addresses')->with('success', 'Alamat utama diperbarui.');
+    }
+
+    public function deleteAddress($id)
+    {
+        $address = Address::where('user_id', Auth::id())->findOrFail($id);
+        $wasPrimary = $address->is_primary;
+        $address->delete();
+
+        if ($wasPrimary) {
+            Address::where('user_id', Auth::id())->latest()->first()?->update(['is_primary' => true]);
+        }
+
+        return redirect()->route('lembar.buyer.addresses')->with('success', 'Alamat dihapus.');
     }
 
     public function buyerProfile()
     {
-        return view('lembar.buyer.profile');
+        $user = Auth::user();
+        $pelanggan = Pelanggan::where('email', $user->email)->first();
+        return view('lembar.buyer.profile', compact('user', 'pelanggan'));
+    }
+
+    public function updateBuyerProfile(Request $request)
+    {
+        $user = Auth::user();
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:30',
+        ]);
+
+        $oldEmail = $user->email;
+        $user->update([
+            'name' => $data['name'],
+            'email' => $data['email'],
+        ]);
+
+        $pelanggan = Pelanggan::where('email', $oldEmail)->first();
+        if ($pelanggan) {
+            $parts = explode(' ', $data['name'], 2);
+            $pelanggan->update([
+                'first_name' => $parts[0],
+                'last_name' => $parts[1] ?? '',
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? $pelanggan->phone,
+            ]);
+        }
+
+        return redirect()->route('lembar.buyer.profile')->with('success', 'Profil berhasil diperbarui.');
     }
 
     // Role: Partner
