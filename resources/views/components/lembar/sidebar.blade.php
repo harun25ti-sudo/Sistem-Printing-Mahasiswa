@@ -1,5 +1,13 @@
+@php
+    $homeRoute = match (auth()->user()?->role) {
+        'mitra' => route('lembar.partner.dashboard'),
+        'kurir' => route('lembar.courier.dashboard'),
+        'admin' => route('dashboard'),
+        default => route('lembar.buyer.home'),
+    };
+@endphp
 <aside class="sidebar" id="sidebar">
-    <a class="brand" href="{{ route('lembar.buyer.home') }}" aria-label="Lembar beranda" data-page-link="home">
+    <a class="brand" href="{{ $homeRoute }}" aria-label="Lembar beranda" data-page-link="home">
       <span class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
           <path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/>

@@ -24,11 +24,5 @@
         <div id="notifications-list"></div>
       </div>
     </div>
-    <select class="role-switch" id="role-switch" aria-label="Preview sebagai role">
-      <option value="buyer">Preview: Pembeli</option>
-      <option value="partner">Preview: Mitra</option>
-      <option value="courier">Preview: Kurir</option>
-      <option value="admin">Preview: Admin</option>
-    </select>
   </div>
 </header>

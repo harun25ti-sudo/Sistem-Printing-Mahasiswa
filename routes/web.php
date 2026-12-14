@@ -26,27 +26,33 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('question/store', [QuestionController::class, 'store'])->name('question.store');
 Route::get('question/respon', [QuestionController::class, 'respon'])->name('question.respon');
 
-// Main Admin Dashboard
-Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// Protected Routes (Wajib Login)
+Route::middleware(['checkislogin'])->group(function () {
+    // Main Admin Dashboard
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// CRUD Pelanggan (Data Pembeli)
-Route::resource('pelanggan', PelangganController::class);
+    // Khusus Role Admin
+    Route::middleware(['checkrole:admin'])->group(function () {
+        // CRUD Pelanggan (Data Pembeli)
+        Route::resource('pelanggan', PelangganController::class);
 
-// CRUD User & Quick Role Switcher
-Route::patch('user/{id}/role', [UserController::class, 'updateRole'])->name('user.update-role');
-Route::resource('user', UserController::class);
+        // CRUD User & Quick Role Switcher
+        Route::patch('user/{id}/role', [UserController::class, 'updateRole'])->name('user.update-role');
+        Route::resource('user', UserController::class);
 
-// CRUD Mitra
-Route::resource('mitra', MitraController::class);
+        // CRUD Mitra
+        Route::resource('mitra', MitraController::class);
 
-// CRUD Kurir
-Route::resource('kurir', KurirController::class);
+        // CRUD Kurir
+        Route::resource('kurir', KurirController::class);
 
-// Verifikasi Akun (Mitra, Kurir, Admin)
-Route::prefix('admin/verification')->name('admin.verification.')->group(function () {
-    Route::get('/', [VerificationController::class, 'index'])->name('index');
-    Route::patch('/{id}/approve', [VerificationController::class, 'approve'])->name('approve');
-    Route::patch('/{id}/reject', [VerificationController::class, 'reject'])->name('reject');
+        // Verifikasi Akun (Mitra, Kurir, Admin)
+        Route::prefix('admin/verification')->name('admin.verification.')->group(function () {
+            Route::get('/', [VerificationController::class, 'index'])->name('index');
+            Route::patch('/{id}/approve', [VerificationController::class, 'approve'])->name('approve');
+            Route::patch('/{id}/reject', [VerificationController::class, 'reject'])->name('reject');
+        });
+    });
 });
 
 /*
@@ -56,11 +62,8 @@ Route::prefix('admin/verification')->name('admin.verification.')->group(function
 | Terintegrasi dengan Tabler Core + Desain Khas Lembar
 */
 Route::prefix('lembar')->name('lembar.')->group(function () {
-    // Beranda & Interactive Workbench
-    Route::get('/', [LembarController::class, 'index'])->name('index');
-
     // Role: Pembeli (Buyer)
-    Route::prefix('buyer')->name('buyer.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:pelanggan'])->prefix('buyer')->name('buyer.')->group(function () {
         Route::get('/home', [LembarController::class, 'buyerHome'])->name('home');
         Route::get('/marketplace', [LembarController::class, 'buyerMarketplace'])->name('marketplace');
         Route::get('/orders', [LembarController::class, 'buyerOrders'])->name('orders');
@@ -69,7 +72,7 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     });
 
     // Role: Mitra Printing (Partner)
-    Route::prefix('partner')->name('partner.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:mitra'])->prefix('partner')->name('partner.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'partnerDashboard'])->name('dashboard');
         Route::get('/incoming', [LembarController::class, 'partnerIncoming'])->name('incoming');
         Route::get('/queue', [LembarController::class, 'partnerQueue'])->name('queue');
@@ -79,14 +82,14 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     });
 
     // Role: Kurir (Courier)
-    Route::prefix('courier')->name('courier.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:kurir'])->prefix('courier')->name('courier.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'courierDashboard'])->name('dashboard');
         Route::get('/tasks', [LembarController::class, 'courierTasks'])->name('tasks');
         Route::get('/history', [LembarController::class, 'courierHistory'])->name('history');
     });
 
     // Role: Administrator (Admin)
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['checkislogin', 'checkrole:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'adminDashboard'])->name('dashboard');
         Route::get('/partners', [LembarController::class, 'adminPartners'])->name('partners');
         Route::get('/orders', [LembarController::class, 'adminOrders'])->name('orders');
