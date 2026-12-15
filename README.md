@@ -2,6 +2,8 @@
 
 Aplikasi web **Laravel** untuk layanan cetak dokumen mahasiswa yang menghubungkan **Pelanggan (Mahasiswa)**, **Mitra Printing**, **Kurir Pengantar**, dan **Administrator** dalam satu alur transaksi.
 
+<img width="1360" height="683" alt="image" src="https://github.com/user-attachments/assets/e397b41e-7a79-4af8-a24b-14c1d6252551" />
+
 ---
 
 ## 1. Alur Sistem
