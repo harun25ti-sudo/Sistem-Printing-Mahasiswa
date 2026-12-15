@@ -97,9 +97,9 @@ Aturan akses yang berlaku sekarang:
 
 | URL | Nama route | Fungsi | Status |
 |---|---|---|---|
-| `/lembar/courier/dashboard` | `lembar.courier.dashboard` | Ringkasan kurir | Preview statis |
-| `/lembar/courier/tasks` | `lembar.courier.tasks` | Tugas antar pesanan | Preview statis |
-| `/lembar/courier/history` | `lembar.courier.history` | Riwayat pengantaran | Preview statis |
+| `/lembar/courier/dashboard` | `lembar.courier.dashboard` | Ringkasan kurir (siap antar & selesai dari DB) | ✅ |
+| `/lembar/courier/tasks` | `lembar.courier.tasks` | Tugas antar pesanan (tandai selesai di DB) | ✅ |
+| `/lembar/courier/history` | `lembar.courier.history` | Riwayat pengantaran selesai dari DB | ✅ |
 
 ### 4.4 Administrator (Lembar), `/lembar/admin/`
 

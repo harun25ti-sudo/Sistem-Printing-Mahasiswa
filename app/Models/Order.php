@@ -10,5 +10,6 @@ class Order extends Model
 
     protected $casts = [
         'payment_uploaded_at' => 'datetime',
+        'buyer_confirmed_at' => 'datetime',
     ];
 }

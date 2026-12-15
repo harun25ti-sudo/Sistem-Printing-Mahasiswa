@@ -128,6 +128,36 @@
             <span class="flex-1">Pendapatan</span>
           </a>
         </nav>
+      @elseif(auth()->user()?->role === 'kurir')
+        @php
+          $courierTaskCount = \App\Models\Order::where('status', 'siap_diantar')->where('courier_id', auth()->id())->count();
+        @endphp
+        <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">
+          Menu kurir
+        </div>
+        <nav class="space-y-1">
+          <a href="{{ route('lembar.courier.dashboard') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.courier.dashboard') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="layout-grid" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Dashboard</span>
+          </a>
+          <a href="{{ route('lembar.courier.tasks') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.courier.tasks') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="truck" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Tugas antar</span>
+            @if($courierTaskCount > 0)
+              <span class="rounded-full bg-[#e6f0e9] px-2 py-0.5 text-[11px] font-bold text-[#194333]">{{ $courierTaskCount }}</span>
+            @endif
+          </a>
+          <a href="{{ route('lembar.courier.history') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.courier.history') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="history" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Riwayat antar</span>
+          </a>
+        </nav>
       @else
       <!-- Section Label -->
       <div class="text-[11px] font-medium text-[#909a93] px-3 pb-2.5">
@@ -215,6 +245,31 @@
     <!-- User Mini di Bagian Bawah + Fitur LOGOUT -->
     <div class="pt-4 border-t border-[#e4e9e3]">
       @auth
+        @php
+          $unreadMessagesCount = \App\Models\Message::where('recipient_id', auth()->id())
+              ->where('is_read', false)
+              ->count();
+          $complaintRoute = auth()->user()->role === 'admin'
+              ? url('lembar/admin/complaints')
+              : route('lembar.complaints.index');
+        @endphp
+        <div class="mb-3 pt-3 border-t border-[#e4e9e3] space-y-1">
+          <a href="{{ route('lembar.messages.index') }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.messages.*') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="mail" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Pesan</span>
+            @if($unreadMessagesCount > 0)
+              <span class="rounded-full bg-[#e6f0e9] px-2 py-0.5 text-[11px] font-bold text-[#194333]">{{ $unreadMessagesCount }}</span>
+            @endif
+          </a>
+          <a href="{{ $complaintRoute }}"
+             class="flex items-center gap-3 rounded-[11px] px-3 py-2 text-[13px] font-semibold transition-all duration-150
+                    {{ request()->routeIs('lembar.complaints.*') || request()->is('lembar/admin/complaints*') ? 'bg-[#e6f0e9] text-[#194333]' : 'text-[#65716a] hover:bg-[#f0f3ef] hover:text-[#17231f]' }}">
+            <i data-lucide="message-square-warning" class="h-[18px] w-[18px] flex-shrink-0"></i>
+            <span class="flex-1">Komplain</span>
+          </a>
+        </div>
         <div class="flex items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="h-[34px] w-[34px] rounded-full bg-[#dfe9dc] text-[#194333] font-bold text-xs flex items-center justify-center flex-shrink-0">
