@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\LembarController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MitraController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\QuestionController;
@@ -63,6 +64,12 @@ Route::middleware(['checkislogin'])->group(function () {
 | Terintegrasi dengan Tabler Core + Desain Khas Lembar
 */
 Route::prefix('lembar')->name('lembar.')->group(function () {
+    // Pesan & Komplain (Semua role yang sudah login)
+    Route::middleware(['checkislogin'])->group(function () {
+        Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
+        Route::get('/complaints', [MessageController::class, 'complaints'])->name('complaints.index');
+    });
     // Role: Pembeli (Buyer)
     Route::middleware(['checkislogin', 'checkrole:pelanggan'])->prefix('buyer')->name('buyer.')->group(function () {
         Route::get('/home', [LembarController::class, 'buyerHome'])->name('home');
@@ -70,6 +77,7 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
         Route::get('/orders', [LembarController::class, 'buyerOrders'])->name('orders');
         Route::post('/orders', [LembarController::class, 'storeOrder'])->name('orders.store');
         Route::post('/orders/{id}/payment', [LembarController::class, 'uploadPayment'])->name('orders.payment');
+        Route::patch('/orders/{id}/confirm', [LembarController::class, 'confirmBuyerOrder'])->name('orders.confirm');
         Route::get('/addresses', [LembarController::class, 'buyerAddresses'])->name('addresses');
         Route::post('/addresses', [LembarController::class, 'storeAddress'])->name('addresses.store');
         Route::patch('/addresses/{id}/primary', [LembarController::class, 'setPrimaryAddress'])->name('addresses.primary');
@@ -96,7 +104,9 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     // Role: Kurir (Courier)
     Route::middleware(['checkislogin', 'checkrole:kurir'])->prefix('courier')->name('courier.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'courierDashboard'])->name('dashboard');
+        Route::post('/tasks/{id}/claim', [LembarController::class, 'claimCourierTask'])->name('tasks.claim');
         Route::get('/tasks', [LembarController::class, 'courierTasks'])->name('tasks');
+        Route::patch('/tasks/{id}/complete', [LembarController::class, 'completeCourierTask'])->name('tasks.complete');
         Route::get('/history', [LembarController::class, 'courierHistory'])->name('history');
     });
 
@@ -105,6 +115,7 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
         Route::get('/dashboard', [LembarController::class, 'adminDashboard'])->name('dashboard');
         Route::get('/partners', [LembarController::class, 'adminPartners'])->name('partners');
         Route::get('/orders', [LembarController::class, 'adminOrders'])->name('orders');
+        Route::get('/orders/{id}', [LembarController::class, 'adminOrderDetail'])->name('orders.show');
         Route::get('/payments', [LembarController::class, 'adminPayments'])->name('payments');
         Route::patch('/payments/{id}/verify', [LembarController::class, 'verifyPayment'])->name('payments.verify');
         Route::patch('/payments/{id}/reject', [LembarController::class, 'rejectPayment'])->name('payments.reject');

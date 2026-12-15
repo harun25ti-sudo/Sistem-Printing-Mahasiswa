@@ -73,6 +73,17 @@
                                 <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                                     {{ ucwords(str_replace('_', ' ', $order->status)) }}
                                 </span>
+                                @if($order->status === 'selesai')
+                                    @if($order->buyer_confirmed_at)
+                                        <div class="mt-1 text-[11px] font-semibold text-emerald-700">✓ Diterima {{ $order->buyer_confirmed_at->format('d M Y') }}</div>
+                                    @else
+                                        <form action="{{ route('lembar.buyer.orders.confirm', $order->id) }}" method="POST" class="mt-1.5">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700">Terima Pesanan</button>
+                                        </form>
+                                    @endif
+                                @endif
                             </td>
                             <td class="px-4 py-3">
                                 @if($order->payment_status === 'verified')

@@ -150,6 +150,13 @@ class LembarController extends Controller
         return redirect()->route('lembar.buyer.orders')->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.');
     }
 
+    public function confirmBuyerOrder($id)
+    {
+        $order = $this->buyerOrdersQuery()->where('id', $id)->where('status', 'selesai')->firstOrFail();
+        $order->update(['buyer_confirmed_at' => now()]);
+        return redirect()->route('lembar.buyer.orders')->with('success', "Pesanan {$order->order_number} telah dikonfirmasi diterima.");
+    }
+
     public function buyerAddresses()
     {
         $addresses = Address::where('user_id', Auth::id())->orderByDesc('is_primary')->latest()->get();
@@ -376,17 +383,53 @@ class LembarController extends Controller
     // Role: Courier
     public function courierDashboard()
     {
-        return view('lembar.courier.dashboard', ['defaultRole' => 'courier']);
+        $user = Auth::user();
+        $readyCount = Order::where('status', 'siap_diantar')->whereNull('courier_id')->count();
+        $myTasksCount = Order::where('status', 'siap_diantar')->where('courier_id', $user->id)->count();
+        $completedCount = Order::where('status', 'selesai')->where('courier_id', $user->id)->count();
+        $availableOrders = Order::where('status', 'siap_diantar')->whereNull('courier_id')->latest()->get();
+
+        return view('lembar.courier.dashboard', compact('user', 'readyCount', 'myTasksCount', 'completedCount', 'availableOrders'));
+    }
+
+    public function claimCourierTask($id)
+    {
+        $user = Auth::user();
+        $order = Order::where('status', 'siap_diantar')->whereNull('courier_id')->findOrFail($id);
+        $order->update([
+            'courier_id' => $user->id,
+            'courier_name' => $user->name,
+        ]);
+
+        return redirect()->route('lembar.courier.tasks')->with('success', "Pesanan {$order->order_number} berhasil diambil. Silakan lakukan pengantaran.");
     }
 
     public function courierTasks()
     {
-        return view('lembar.courier.tasks', ['defaultRole' => 'courier']);
+        $orders = Order::where('status', 'siap_diantar')->where('courier_id', Auth::id())->oldest()->get();
+        return view('lembar.courier.tasks', compact('orders'));
+    }
+
+    public function completeCourierTask(Request $request, $id)
+    {
+        $request->validate([
+            'delivery_proof' => 'required|image|max:5120',
+        ]);
+
+        $order = Order::where('status', 'siap_diantar')->where('courier_id', Auth::id())->findOrFail($id);
+        $proofPath = $request->file('delivery_proof')->store('orders/deliveries', 'public');
+
+        $order->update([
+            'delivery_proof' => $proofPath,
+            'status' => 'selesai',
+        ]);
+        return redirect()->route('lembar.courier.tasks')->with('success', "Pesanan {$order->order_number} selesai diantar.");
     }
 
     public function courierHistory()
     {
-        return view('lembar.courier.history', ['defaultRole' => 'courier']);
+        $orders = Order::where('status', 'selesai')->where('courier_id', Auth::id())->latest()->get();
+        return view('lembar.courier.history', compact('orders'));
     }
 
     // Role: Administrator (Render ke Template Admin DropX / Lembar Admin Theme)
@@ -432,6 +475,16 @@ public function adminOrders(Request $request)
         ];
 
         return view('admin.orders.index', compact('orders', 'counts', 'filter'));
+    }
+
+    public function adminOrderDetail($id)
+    {
+        $order = Order::findOrFail($id);
+        $mitra = Mitra::where('nama_toko', $order->partner_name)->first();
+        $mitraUser = $mitra ? \App\Models\User::where('email', $mitra->email)->first() : null;
+        $pelanggan = $order->user_id ? \App\Models\User::find($order->user_id) : null;
+
+        return view('admin.orders.show', compact('order', 'mitra', 'mitraUser', 'pelanggan'));
     }
 
     public function adminPayments()

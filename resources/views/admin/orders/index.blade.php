@@ -126,9 +126,9 @@
                             </span>
                         </td>
                         <td class="px-4 py-3">
-                            <button onclick="alert('Pesanan {{ $order->order_number }}: {{ $order->file_name }}\nPembeli: {{ $order->buyer_name }}\nMitra: {{ $order->partner_name }}\nTotal: Rp{{ number_format($order->total_amount, 0, ',', '.') }}\nStatus: {{ $st['label'] }}')" class="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                            <a href="{{ route('lembar.admin.orders.show', $order->id) }}" class="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
                                 <i data-lucide="eye" class="h-3.5 w-3.5"></i> Detail
-                            </button>
+                            </a>
                         </td>
                     </tr>
                     @empty
