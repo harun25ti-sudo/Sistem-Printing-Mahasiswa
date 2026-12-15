@@ -67,6 +67,7 @@ Route::prefix('lembar')->name('lembar.')->group(function () {
     // Pesan & Komplain (Semua role yang sudah login)
     Route::middleware(['checkislogin'])->group(function () {
         Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{id}', [MessageController::class, 'show'])->name('messages.show');
         Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
         Route::get('/complaints', [MessageController::class, 'complaints'])->name('complaints.index');
     });

@@ -67,10 +67,19 @@
     {{-- Filter Toolbar --}}
     <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
         <div class="flex items-center gap-1.5 bg-[#edf0eb] p-1 rounded-lg">
-            <a href="{{ route('lembar.admin.orders', ['status' => 'all']) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'all' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Semua</a>
-            <a href="{{ route('lembar.admin.orders', ['status' => 'berjalan']) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'berjalan' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Berjalan</a>
-            <a href="{{ route('lembar.admin.orders', ['status' => 'selesai']) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'selesai' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Selesai</a>
+            <a href="{{ route('lembar.admin.orders', ['status' => 'all', 'from' => request('from'), 'to' => request('to')]) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'all' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Semua</a>
+            <a href="{{ route('lembar.admin.orders', ['status' => 'berjalan', 'from' => request('from'), 'to' => request('to')]) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'berjalan' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Berjalan</a>
+            <a href="{{ route('lembar.admin.orders', ['status' => 'selesai', 'from' => request('from'), 'to' => request('to')]) }}" class="px-3 py-1.5 text-xs rounded-md {{ $filter === 'selesai' ? 'font-semibold bg-white text-gray-900 shadow-sm' : 'font-medium text-[#5d6b62] hover:text-gray-900' }}">Selesai</a>
         </div>
+        <form method="GET" action="{{ route('lembar.admin.orders') }}" class="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="status" value="{{ $filter }}">
+            <input type="datetime-local" name="from" value="{{ request('from') }}" class="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs text-gray-700" title="Dari tanggal & jam">
+            <input type="datetime-local" name="to" value="{{ request('to') }}" class="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs text-gray-700" title="Sampai tanggal & jam">
+            <button type="submit" class="rounded-lg bg-[#194333] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#143528]">Filter</button>
+            @if(request()->filled('from') || request()->filled('to'))
+                <a href="{{ route('lembar.admin.orders', ['status' => $filter]) }}" class="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50">Reset</a>
+            @endif
+        </form>
         <div class="text-xs text-muted-foreground">
             Menampilkan <strong>{{ $orders->count() }} pesanan</strong>
         </div>

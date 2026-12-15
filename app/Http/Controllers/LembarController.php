@@ -465,6 +465,13 @@ public function adminOrders(Request $request)
             $query->where('status', 'selesai');
         }
 
+        if ($request->filled('from')) {
+            $query->where('created_at', '>=', $request->input('from'));
+        }
+        if ($request->filled('to')) {
+            $query->where('created_at', '<=', $request->input('to'));
+        }
+
         $orders = $query->get();
 
         $counts = [

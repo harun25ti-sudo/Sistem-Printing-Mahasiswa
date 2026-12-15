@@ -13,7 +13,7 @@ class MessageFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_users_can_send_complaints_and_messages_with_attachment_and_admin_can_view_all(): void
+    public function test_non_admin_complaint_thread_reply_and_admin_broadcast(): void
     {
         Storage::fake('public');
 
@@ -25,15 +25,30 @@ class MessageFeatureTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $admin = User::create([
-            'name' => 'Admin Test',
-            'email' => 'admin@example.test',
+        $admin1 = User::create([
+            'name' => 'Admin Satu',
+            'email' => 'admin1@example.test',
             'password' => bcrypt('password'),
             'role' => 'admin',
             'status' => 'approved',
         ]);
 
-        // Pembeli kirim komplain dengan lampiran
+        $admin2 = User::create([
+            'name' => 'Admin Dua',
+            'email' => 'admin2@example.test',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+            'status' => 'approved',
+        ]);
+
+        // Non-admin tidak boleh buat chat baru langsung (harus lewat komplain)
+        $this->actingAs($buyer)->post('/lembar/messages', [
+            'type' => 'chat',
+            'subject' => 'Chat langsung',
+            'body' => 'Halo',
+        ])->assertStatus(403);
+
+        // Non-admin kirim komplain ke Admin
         $this->actingAs($buyer)->post('/lembar/messages', [
             'type' => 'complaint',
             'subject' => 'Hasil cetak terpotong',
@@ -42,26 +57,29 @@ class MessageFeatureTest extends TestCase
             'redirect_to' => 'complaints',
         ])->assertRedirect('/lembar/complaints');
 
-        $this->assertDatabaseHas('messages', [
-            'sender_id' => $buyer->id,
-            'type' => 'complaint',
-            'subject' => 'Hasil cetak terpotong',
-        ]);
+        $thread = Message::whereNull('parent_id')->first();
+        $this->assertNotNull($thread);
 
-        // Admin melihat komplain di menu Pesan dan membalas ke pembeli
-        $this->actingAs($admin)->get('/lembar/messages')
+        // Admin membalas thread komplain
+        $this->actingAs($admin1)->post('/lembar/messages', [
+            'parent_id' => $thread->id,
+            'body' => 'Kami sudah koordinasi dengan mitra.',
+        ])->assertRedirect("/lembar/messages/{$thread->id}");
+
+        // Pembeli bisa melihat dan membalas di thread tersebut
+        $this->actingAs($buyer)->get("/lembar/messages/{$thread->id}")
             ->assertStatus(200)
-            ->assertSee('Hasil cetak terpotong');
+            ->assertSee('Kami sudah koordinasi dengan mitra.');
 
-        $this->actingAs($admin)->post('/lembar/messages', [
-            'recipient_id' => $buyer->id,
-            'type' => 'chat',
-            'subject' => 'Balasan Admin: Hasil cetak terpotong',
-            'body' => 'Kami sudah koordinasi dengan mitra untuk cetak ulang.',
-        ])->assertRedirect('/lembar/messages');
+        // Admin kirim Pusat Bantuan ke semua akun
+        $this->actingAs($admin1)->post('/lembar/messages', [
+            'recipient_id' => 'all',
+            'type' => 'system',
+            'subject' => 'Maintenance Sistem',
+            'body' => 'Sistem akan maintenance malam ini.',
+        ])->assertRedirect();
 
-        $this->actingAs($buyer)->get('/lembar/messages')
-            ->assertStatus(200)
-            ->assertSee('Balasan Admin: Hasil cetak terpotong');
+        $this->actingAs($buyer)->get('/lembar/messages')->assertSee('Maintenance Sistem');
+        $this->actingAs($admin2)->get('/lembar/messages')->assertSee('Maintenance Sistem');
     }
 }

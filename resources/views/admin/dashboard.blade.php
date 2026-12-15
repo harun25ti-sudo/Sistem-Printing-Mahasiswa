@@ -8,16 +8,6 @@
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-gray-900">Dashboard Sistem Printing</h1>
     </div>
-    <div class="flex items-center gap-2.5">
-      <a href="{{ route('dashboard.export') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300">
-        <i data-lucide="download" class="h-3.5 w-3.5"></i>
-        Export Laporan
-      </a>
-      <a href="{{ route('pelanggan.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600">
-        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-        Tambah Pelanggan
-      </a>
-    </div>
   </div>
 
   <!-- 4 Stat Cards (DropX Style) -->

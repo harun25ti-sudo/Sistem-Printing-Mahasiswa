@@ -64,6 +64,32 @@
         </div>
 
         <div class="max-h-80 overflow-y-auto divide-y divide-gray-100">
+          @auth
+            @php
+              $bellMessages = \App\Models\Message::with('sender')
+                  ->where(function ($q) {
+                      $q->where('recipient_id', auth()->id())
+                        ->orWhere('is_broadcast', true);
+                      if (auth()->user()->role === 'admin') {
+                          $q->orWhereNull('recipient_id');
+                      }
+                  })
+                  ->latest()
+                  ->take(5)
+                  ->get();
+            @endphp
+            @foreach($bellMessages as $bm)
+              <a href="{{ route('lembar.messages.show', $bm->parent_id ?? $bm->id) }}" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 mt-0.5">
+                  <i data-lucide="mail" class="h-4 w-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-semibold text-gray-900 truncate">{{ $bm->subject }}</p>
+                  <p class="text-[11px] text-gray-600 truncate">{{ $bm->sender?->name ?? 'Sistem' }}: {{ $bm->body }}</p>
+                </div>
+              </a>
+            @endforeach
+          @endauth
           {{-- 1. Notifikasi Verifikasi Akun --}}
           @foreach($notifAccounts as $acc)
             <a href="{{ route('lembar.admin.verification') }}" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">

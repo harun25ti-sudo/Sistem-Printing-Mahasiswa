@@ -10,7 +10,18 @@ class Message extends Model
 
     protected $casts = [
         'is_read' => 'boolean',
+        'is_broadcast' => 'boolean',
     ];
+
+    public function parent()
+    {
+        return $this->belongsTo(Message::class, 'parent_id');
+    }
+
+    public function replies()
+    {
+        return $this->hasMany(Message::class, 'parent_id')->orderBy('created_at');
+    }
 
     public function sender()
     {
